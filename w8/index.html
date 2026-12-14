@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GlassVinyl｜華語經典黑膠播放器</title>
+  <title>GlassVinyl｜玻璃擬態黑膠白噪音音樂盒</title>
   <style>
     * {
       box-sizing: border-box;
@@ -18,34 +18,36 @@
       justify-content: center;
       align-items: center;
       background: #0f172a;
-      overflow: hidden;
-      position: relative;
       color: #fff;
+      padding: 24px 16px;
+      position: relative;
+      overflow-x: hidden;
     }
 
     /* 背景動態光暈球 */
     .bg-orb {
-      position: absolute;
+      position: fixed;
       border-radius: 50%;
-      filter: blur(80px);
+      filter: blur(85px);
       z-index: 0;
+      pointer-events: none;
       animation: float 10s infinite alternate ease-in-out;
     }
 
     .orb-1 {
-      width: 320px;
-      height: 320px;
+      width: 340px;
+      height: 340px;
       background: linear-gradient(135deg, #ec4899, #8b5cf6);
-      top: 10%;
-      left: 20%;
+      top: 8%;
+      left: 18%;
     }
 
     .orb-2 {
-      width: 280px;
-      height: 280px;
+      width: 300px;
+      height: 300px;
       background: linear-gradient(135deg, #06b6d4, #3b82f6);
-      bottom: 12%;
-      right: 22%;
+      bottom: 10%;
+      right: 18%;
       animation-delay: -5s;
     }
 
@@ -55,28 +57,29 @@
     }
 
     /* 玻璃擬態主卡片 */
-    .player-card {
+    .glass-app {
       position: relative;
       z-index: 1;
-      width: 350px;
+      width: 100%;
+      max-width: 380px;
       padding: 32px 28px;
       border-radius: 28px;
       background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 
-        0 25px 50px -12px rgba(0, 0, 0, 0.5),
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.55),
         inset 0 1px 1px rgba(255, 255, 255, 0.3);
       text-align: center;
     }
 
-    /* 黑膠唱片容器與唱針 */
+    /* ================= 1. 黑膠唱片與唱針 ================= */
     .vinyl-wrapper {
       position: relative;
-      width: 200px;
-      height: 200px;
-      margin: 0 auto 24px;
+      width: 190px;
+      height: 190px;
+      margin: 0 auto 22px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -84,17 +87,17 @@
 
     .tonearm {
       position: absolute;
-      top: -10px;
-      right: 12px;
-      width: 75px;
-      height: 10px;
-      background: linear-gradient(90deg, #cbd5e1, #94a3b8);
+      top: -8px;
+      right: 10px;
+      width: 72px;
+      height: 9px;
+      background: linear-gradient(90deg, #e2e8f0, #94a3b8);
       border-radius: 5px;
       transform-origin: right center;
       transform: rotate(-32deg);
       transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
       z-index: 3;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
     }
 
     .tonearm::before {
@@ -102,10 +105,10 @@
       position: absolute;
       right: -6px;
       top: -6px;
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
-      background: #e2e8f0;
+      background: #f8fafc;
       border: 3px solid #475569;
     }
 
@@ -114,31 +117,30 @@
       position: absolute;
       left: -4px;
       top: -2px;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       background: #f43f5e;
       border-radius: 3px;
     }
 
-    .player-card.playing .tonearm {
+    .glass-app.playing .tonearm {
       transform: rotate(-8deg);
     }
 
     .vinyl-disc {
-      width: 190px;
-      height: 190px;
+      width: 180px;
+      height: 180px;
       border-radius: 50%;
-      background: 
-        repeating-radial-gradient(
-          circle at center,
-          #18181b 0px,
-          #18181b 3px,
-          #27272a 4px,
-          #18181b 5px
-        );
-      box-shadow: 
+      background: repeating-radial-gradient(
+        circle at center,
+        #18181b 0px,
+        #18181b 3px,
+        #27272a 4px,
+        #18181b 5px
+      );
+      box-shadow:
         0 12px 24px rgba(0, 0, 0, 0.5),
-        inset 0 0 0 4px rgba(255, 255, 255, 0.1);
+        inset 0 0 0 4px rgba(255, 255, 255, 0.12);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -147,7 +149,7 @@
       animation-play-state: paused;
     }
 
-    .player-card.playing .vinyl-disc {
+    .glass-app.playing .vinyl-disc {
       animation-play-state: running;
     }
 
@@ -159,19 +161,19 @@
       background: conic-gradient(
         from 45deg,
         transparent 0%,
-        rgba(255, 255, 255, 0.14) 15%,
+        rgba(255, 255, 255, 0.16) 15%,
         transparent 30%,
         transparent 50%,
-        rgba(255, 255, 255, 0.14) 65%,
+        rgba(255, 255, 255, 0.16) 65%,
         transparent 80%
       );
     }
 
     .vinyl-label {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
       border: 3px solid #18181b;
       display: flex;
       justify-content: center;
@@ -187,15 +189,16 @@
       height: 14px;
       border-radius: 50%;
       background: #0f172a;
-      border: 2px solid rgba(255, 255, 255, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.45);
     }
 
     @keyframes spin {
       100% { transform: rotate(360deg); }
     }
 
+    /* 歌曲資訊 */
     .song-info {
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .song-title {
@@ -206,12 +209,13 @@
     }
 
     .song-artist {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: rgba(255, 255, 255, 0.65);
     }
 
+    /* 進度條 */
     .progress-container {
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .progress-bar {
@@ -221,7 +225,7 @@
       border-radius: 999px;
       cursor: pointer;
       position: relative;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .progress-fill {
@@ -242,7 +246,7 @@
       height: 14px;
       border-radius: 50%;
       background: #fff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
       transition: transform 0.15s ease;
     }
 
@@ -254,24 +258,26 @@
     .time-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: rgba(255, 255, 255, 0.6);
       font-variant-numeric: tabular-nums;
     }
 
-    .controls {
+    /* 控制按鈕 */
+    .music-controls {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 22px;
+      gap: 20px;
+      margin-bottom: 26px;
     }
 
     .ctrl-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       display: flex;
       justify-content: center;
@@ -281,7 +287,7 @@
     }
 
     .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.25);
       transform: translateY(-2px);
     }
 
@@ -290,8 +296,8 @@
     }
 
     .play-btn {
-      width: 60px;
-      height: 60px;
+      width: 56px;
+      height: 56px;
       background: linear-gradient(135deg, #f43f5e, #ec4899);
       border: none;
       box-shadow: 0 10px 20px rgba(244, 63, 94, 0.4);
@@ -301,9 +307,9 @@
       background: linear-gradient(135deg, #fb7185, #f472b6);
     }
 
-    svg {
-      width: 20px;
-      height: 20px;
+    .ctrl-btn svg {
+      width: 19px;
+      height: 19px;
       fill: currentColor;
     }
 
@@ -311,14 +317,66 @@
       width: 24px;
       height: 24px;
     }
+
+    /* ================= 2. 環境白噪音混音器區塊 ================= */
+    .mixer-section {
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 20px;
+      text-align: left;
+    }
+
+    .mixer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .mixer-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .audio-hint {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .sound-control {
+      margin-bottom: 12px;
+    }
+
+    .sound-control:last-child {
+      margin-bottom: 0;
+    }
+
+    .sound-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #f43f5e;
+      cursor: pointer;
+      height: 5px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.55);
+    }
   </style>
 </head>
 <body>
 
+  <!-- 背景動態發光球體 -->
   <div class="bg-orb orb-1"></div>
   <div class="bg-orb orb-2"></div>
 
-  <div class="player-card" id="player-card">
+  <div class="glass-app" id="glass-app">
+    <!-- 1. 黑膠音樂盒播放器 -->
     <div class="vinyl-wrapper">
       <div class="tonearm"></div>
       <div class="vinyl-disc">
@@ -339,36 +397,154 @@
       </div>
       <div class="time-labels">
         <span id="current-time">0:00</span>
-        <span id="duration-time">0:16</span>
+        <span id="duration-time">0:22</span>
       </div>
     </div>
 
-    <div class="controls">
+    <div class="music-controls">
       <button class="ctrl-btn" id="prev-btn" title="上一首">
         <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
       </button>
-
       <button class="ctrl-btn play-btn" id="play-btn" title="播放 / 暫停">
         <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       </button>
-
       <button class="ctrl-btn" id="next-btn" title="下一首">
         <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
       </button>
     </div>
+
+    <!-- 2. 環境白噪音混音器 -->
+    <div class="mixer-section">
+      <div class="mixer-header">
+        <span class="mixer-title">🎧 環境白噪音混音器</span>
+        <span class="audio-hint">可與黑膠音樂同時混音</span>
+      </div>
+
+      <div class="sound-control">
+        <div class="sound-label">
+          <span>📻 純淨白噪音 (White Noise)</span>
+          <span id="white-val">0%</span>
+        </div>
+        <input type="range" id="white-slider" min="0" max="100" value="0" />
+      </div>
+
+      <div class="sound-control">
+        <div class="sound-label">
+          <span>🌧️ 柔和雨聲感 (Pink Noise)</span>
+          <span id="pink-val">0%</span>
+        </div>
+        <input type="range" id="pink-slider" min="0" max="100" value="0" />
+      </div>
+
+      <div class="sound-control">
+        <div class="sound-label">
+          <span>🌊 深海低頻聲 (Brown Noise)</span>
+          <span id="brown-val">0%</span>
+        </div>
+        <input type="range" id="brown-slider" min="0" max="100" value="0" />
+      </div>
+    </div>
   </div>
 
   <script>
-    // ================= 1. 音符頻率對照表 (Hz) =================
+    // ================= 1. 共用 Web Audio API 同步解鎖引擎 =================
+    let audioCtx = null;
+    const gainNodes = {};
+    let noiseInitialized = false;
+
+    function ensureAudioSync() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const silentBuf = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = silentBuf;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    }
+
+    function initNoiseGenerators() {
+      ensureAudioSync();
+      if (noiseInitialized) return;
+      noiseInitialized = true;
+
+      const bufferSize = 2 * audioCtx.sampleRate;
+
+      // 白噪音
+      const whiteBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const whiteData = whiteBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        whiteData[i] = Math.random() * 2 - 1;
+      }
+
+      // 粉紅噪音（雨聲感）
+      const pinkBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const pinkData = pinkBuffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        pinkData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+        b6 = white * 0.115926;
+      }
+
+      // 棕噪音（深海低頻）
+      const brownBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const brownData = brownBuffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        brownData[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = brownData[i];
+        brownData[i] *= 0.25;
+      }
+
+      const buffers = { white: whiteBuffer, pink: pinkBuffer, brown: brownBuffer };
+      Object.keys(buffers).forEach(type => {
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffers[type];
+        source.loop = true;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0;
+
+        source.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start(0);
+
+        gainNodes[type] = gain;
+      });
+    }
+
+    ['white', 'pink', 'brown'].forEach(type => {
+      const slider = document.getElementById(`${type}-slider`);
+      const label = document.getElementById(`${type}-val`);
+
+      slider.addEventListener('input', (e) => {
+        initNoiseGenerators();
+        const val = e.target.value;
+        label.textContent = `${val}%`;
+        gainNodes[type].gain.setTargetAtTime((val / 100) * 0.35, audioCtx.currentTime, 0.05);
+      });
+    });
+
+    // ================= 2. 黑膠音樂播放器（小星星 / 愛你 / 跳樓機） =================
     const N = {
-      _: 0, // 休止符
+      _: 0,
       G3: 196.00, A3: 220.00, B3: 246.94,
       C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
       C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
     };
 
-    // ================= 2. 曲目資料庫（含節奏與音高） =================
-    // 每個音符格式: [音高, 拍數]
     const tracks = [
       {
         title: "小星星",
@@ -390,13 +566,9 @@
         tempo: 122,
         color: "linear-gradient(135deg, #ec4899, #f472b6)",
         melody: [
-          // 如果你突然打了個噴嚏
           [N.E4, 0.5], [N.G4, 0.5], [N.A4, 0.5], [N.C5, 0.5], [N.B4, 0.5], [N.A4, 0.5], [N.G4, 0.5], [N.E4, 0.5], [N.G4, 1], [N._, 0.5],
-          // 那一定就是我在想你
           [N.E4, 0.5], [N.G4, 0.5], [N.A4, 0.5], [N.C5, 0.5], [N.B4, 0.5], [N.A4, 0.5], [N.G4, 0.5], [N.A4, 0.5], [N.C5, 1.5], [N._, 0.5],
-          // 如果半夜被手機吵醒
           [N.E4, 0.5], [N.G4, 0.5], [N.A4, 0.5], [N.C5, 0.5], [N.D5, 0.5], [N.C5, 0.5], [N.A4, 0.5], [N.G4, 0.5], [N.A4, 1], [N._, 0.5],
-          // 啊那是因為我關心
           [N.G4, 0.5], [N.A4, 0.5], [N.C5, 0.5], [N.D5, 0.5], [N.E5, 1], [N.D5, 0.5], [N.C5, 1.5], [N._, 1]
         ]
       },
@@ -406,19 +578,14 @@
         tempo: 108,
         color: "linear-gradient(135deg, #6366f1, #06b6d4)",
         melody: [
-          // Baby 我們的感情好像跳樓機
           [N.E5, 0.75], [N.D5, 0.75], [N.C5, 0.5], [N.B4, 0.5], [N.C5, 0.5], [N.D5, 0.5], [N.E5, 0.5], [N.G4, 0.5], [N.A4, 0.5], [N.C5, 0.5], [N.D5, 1.5], [N._, 0.5],
-          // 讓我突然地升空又急速落地
           [N.C5, 0.5], [N.B4, 0.5], [N.A4, 0.5], [N.G4, 0.5], [N.A4, 0.5], [N.C5, 0.5], [N.D5, 0.5], [N.E5, 0.5], [N.D5, 0.5], [N.C5, 0.5], [N.A4, 1.5], [N._, 0.5],
-          // 你帶給我一場瘋狂
           [N.F4, 0.5], [N.A4, 0.5], [N.C5, 0.5], [N.E5, 0.5], [N.D5, 0.5], [N.C5, 0.5], [N.D5, 1],
-          // 劫後餘生好難呼吸
           [N.E5, 0.5], [N.D5, 0.5], [N.C5, 0.5], [N.B4, 0.5], [N.C5, 0.5], [N.A4, 0.5], [N.G4, 1.5], [N._, 1]
         ]
       }
     ];
 
-    // 預先計算每首歌的總秒數與時間軸
     tracks.forEach(track => {
       const secPerBeat = 60 / track.tempo;
       let elapsed = 0;
@@ -432,14 +599,14 @@
     });
 
     let currentTrackIndex = 0;
-    let isPlaying = false;
+    let isMusicPlaying = false;
     let currentTime = 0;
     let lastTick = 0;
     let lastPlayedNoteIndex = -1;
     let rafId = null;
     let isDragging = false;
 
-    const playerCard = document.getElementById('player-card');
+    const glassApp = document.getElementById('glass-app');
     const vinylLabel = document.getElementById('vinyl-label');
     const songTitle = document.getElementById('song-title');
     const songArtist = document.getElementById('song-artist');
@@ -452,52 +619,30 @@
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
 
-    // ================= 3. Web Audio API 八音盒合成引擎 =================
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
     function playMusicBoxNote(freq, duration) {
       if (!audioCtx || freq === 0) return;
-      const now = audioCtx.currentTime;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
 
-      // 主音色（清脆三角波 + 泛音正弦波，模擬八音盒/電鋼琴質感）
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const sampleRate = audioCtx.sampleRate;
+      const playDur = Math.max(duration * 1.15, 0.35);
+      const frameCount = Math.floor(sampleRate * playDur);
+      const buffer = audioCtx.createBuffer(1, frameCount, sampleRate);
+      const data = buffer.getChannelData(0);
 
-      osc1.type = 'triangle';
-      osc1.frequency.setValueAtTime(freq, now);
+      for (let i = 0; i < frameCount; i++) {
+        const t = i / sampleRate;
+        const attack = Math.min(1, t / 0.015);
+        const decay = Math.exp(-t * 4.2);
+        const wave = Math.sin(2 * Math.PI * freq * t) * 0.75 + Math.sin(2 * Math.PI * (freq * 2) * t) * 0.25;
+        data[i] = wave * attack * decay * 0.4;
+      }
 
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(freq * 2, now); // 高八度泛音增加清脆感
-
-      const subGain = audioCtx.createGain();
-      subGain.gain.setValueAtTime(0.15, now);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(duration * 1.15, 0.35));
-
-      osc1.connect(gain);
-      osc2.connect(subGain);
-      subGain.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc1.start(now);
-      osc2.start(now);
-      const stopTime = now + Math.max(duration * 1.2, 0.38);
-      osc1.stop(stopTime);
-      osc2.stop(stopTime);
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioCtx.destination);
+      source.start(0);
     }
 
-    // ================= 4. 播放器與時間軸同步邏輯 =================
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
@@ -523,7 +668,7 @@
     }
 
     function playbackLoop(timestamp) {
-      if (!isPlaying) return;
+      if (!isMusicPlaying) return;
       if (!lastTick) lastTick = timestamp;
       const delta = (timestamp - lastTick) / 1000;
       lastTick = timestamp;
@@ -539,7 +684,6 @@
           return;
         }
 
-        // 查找當前時間點應該觸發的音符
         const noteIdx = track.timeline.findIndex(
           n => currentTime >= n.start && currentTime < n.start + n.duration
         );
@@ -556,16 +700,24 @@
       rafId = requestAnimationFrame(playbackLoop);
     }
 
-    function togglePlay() {
-      initAudio();
-      isPlaying = !isPlaying;
-      if (isPlaying) {
-        playerCard.classList.add('playing');
+    function toggleMusicPlay() {
+      ensureAudioSync();
+      isMusicPlaying = !isMusicPlaying;
+
+      if (isMusicPlaying) {
+        glassApp.classList.add('playing');
         playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
         lastTick = performance.now();
+
+        if (currentTime < 0.05) {
+          const firstNote = tracks[currentTrackIndex].timeline[0];
+          lastPlayedNoteIndex = 0;
+          playMusicBoxNote(firstNote.freq, firstNote.duration);
+        }
+
         rafId = requestAnimationFrame(playbackLoop);
       } else {
-        playerCard.classList.remove('playing');
+        glassApp.classList.remove('playing');
         playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
         cancelAnimationFrame(rafId);
       }
@@ -581,18 +733,17 @@
       loadTrack(currentTrackIndex);
     }
 
-    // ================= 5. 進度條點擊與拖曳互動 =================
     function seek(e) {
       const rect = progressBar.getBoundingClientRect();
       const offsetX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
       const ratio = offsetX / rect.width;
       currentTime = ratio * tracks[currentTrackIndex].duration;
-      lastPlayedNoteIndex = -1; // 允許跳轉後重新觸發該位置音符
+      lastPlayedNoteIndex = -1;
       updateProgressUI();
     }
 
     progressBar.addEventListener('mousedown', (e) => {
-      initAudio();
+      ensureAudioSync();
       isDragging = true;
       progressBar.classList.add('dragging');
       seek(e);
@@ -609,11 +760,11 @@
       }
     });
 
-    playBtn.addEventListener('click', togglePlay);
+    playBtn.addEventListener('click', toggleMusicPlay);
     prevBtn.addEventListener('click', prevTrack);
     nextBtn.addEventListener('click', nextTrack);
 
-    // 初始化第一首
+    // 初始化
     loadTrack(0);
   </script>
 </body>
