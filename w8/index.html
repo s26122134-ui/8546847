@@ -24,7 +24,6 @@
       overflow-x: hidden;
     }
 
-    /* 背景動態光暈球 */
     .bg-orb {
       position: fixed;
       border-radius: 50%;
@@ -56,7 +55,6 @@
       100% { transform: translate(30px, -40px) scale(1.1); }
     }
 
-    /* 玻璃擬態主卡片 */
     .glass-app {
       position: relative;
       z-index: 1;
@@ -74,7 +72,6 @@
       text-align: center;
     }
 
-    /* ================= 1. 黑膠唱片與唱針 ================= */
     .vinyl-wrapper {
       position: relative;
       width: 190px;
@@ -196,7 +193,6 @@
       100% { transform: rotate(360deg); }
     }
 
-    /* 歌曲資訊 */
     .song-info {
       margin-bottom: 18px;
     }
@@ -213,7 +209,6 @@
       color: rgba(255, 255, 255, 0.65);
     }
 
-    /* 進度條 */
     .progress-container {
       margin-bottom: 20px;
     }
@@ -263,7 +258,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 控制按鈕 */
     .music-controls {
       display: flex;
       justify-content: center;
@@ -318,7 +312,6 @@
       height: 24px;
     }
 
-    /* ================= 2. 環境白噪音混音器區塊 ================= */
     .mixer-section {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding-top: 20px;
@@ -371,12 +364,11 @@
 </head>
 <body>
 
-  <!-- 背景動態發光球體 -->
   <div class="bg-orb orb-1"></div>
   <div class="bg-orb orb-2"></div>
 
   <div class="glass-app" id="glass-app">
-    <!-- 1. 黑膠音樂盒播放器 -->
+    <!-- 黑膠音樂盒播放器 -->
     <div class="vinyl-wrapper">
       <div class="tonearm"></div>
       <div class="vinyl-disc">
@@ -413,11 +405,11 @@
       </button>
     </div>
 
-    <!-- 2. 環境白噪音混音器 -->
+    <!-- 環境白噪音混音器 -->
     <div class="mixer-section">
       <div class="mixer-header">
         <span class="mixer-title">🎧 環境白噪音混音器</span>
-        <span class="audio-hint">可與黑膠音樂同時混音</span>
+        <span class="audio-hint">真實 WAV 音軌混音</span>
       </div>
 
       <div class="sound-control">
@@ -447,100 +439,41 @@
   </div>
 
   <script>
-    // ================= 1. 共用 Web Audio API 同步解鎖引擎 =================
-    let audioCtx = null;
-    const gainNodes = {};
-    let noiseInitialized = false;
+    // ================= 1. 原生 PCM WAV 音檔產生器 =================
+    function createWavUrl(samples, sampleRate = 22050) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
 
-    function ensureAudioSync() {
-      if (!audioCtx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioCtx();
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      const silentBuf = audioCtx.createBuffer(1, 1, 22050);
-      const src = audioCtx.createBufferSource();
-      src.buffer = silentBuf;
-      src.connect(audioCtx.destination);
-      src.start(0);
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      return URL.createObjectURL(blob);
     }
 
-    function initNoiseGenerators() {
-      ensureAudioSync();
-      if (noiseInitialized) return;
-      noiseInitialized = true;
-
-      const bufferSize = 2 * audioCtx.sampleRate;
-
-      // 白噪音
-      const whiteBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const whiteData = whiteBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        whiteData[i] = Math.random() * 2 - 1;
-      }
-
-      // 粉紅噪音（雨聲感）
-      const pinkBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const pinkData = pinkBuffer.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        b3 = 0.86650 * b3 + white * 0.3104856;
-        b4 = 0.55000 * b4 + white * 0.5329522;
-        b5 = -0.7616 * b5 - white * 0.0168980;
-        pinkData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
-        b6 = white * 0.115926;
-      }
-
-      // 棕噪音（深海低頻）
-      const brownBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const brownData = brownBuffer.getChannelData(0);
-      let lastOut = 0.0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        brownData[i] = (lastOut + (0.02 * white)) / 1.02;
-        lastOut = brownData[i];
-        brownData[i] *= 0.25;
-      }
-
-      const buffers = { white: whiteBuffer, pink: pinkBuffer, brown: brownBuffer };
-      Object.keys(buffers).forEach(type => {
-        const source = audioCtx.createBufferSource();
-        source.buffer = buffers[type];
-        source.loop = true;
-
-        const gain = audioCtx.createGain();
-        gain.gain.value = 0;
-
-        source.connect(gain);
-        gain.connect(audioCtx.destination);
-        source.start(0);
-
-        gainNodes[type] = gain;
-      });
-    }
-
-    ['white', 'pink', 'brown'].forEach(type => {
-      const slider = document.getElementById(`${type}-slider`);
-      const label = document.getElementById(`${type}-val`);
-
-      slider.addEventListener('input', (e) => {
-        initNoiseGenerators();
-        const val = e.target.value;
-        label.textContent = `${val}%`;
-        gainNodes[type].gain.setTargetAtTime((val / 100) * 0.35, audioCtx.currentTime, 0.05);
-      });
-    });
-
-    // ================= 2. 黑膠音樂播放器（小星星 / 愛你 / 跳樓機） =================
+    // ================= 2. 曲目資料庫（預先編碼成完整 WAV 音樂） =================
     const N = {
       _: 0,
-      G3: 196.00, A3: 220.00, B3: 246.94,
       C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
       C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
     };
@@ -586,24 +519,34 @@
       }
     ];
 
-    tracks.forEach(track => {
+    function buildSongWav(track) {
+      const sampleRate = 22050;
       const secPerBeat = 60 / track.tempo;
-      let elapsed = 0;
-      track.timeline = track.melody.map(([freq, beats]) => {
-        const dur = beats * secPerBeat;
-        const item = { freq, start: elapsed, duration: dur };
-        elapsed += dur;
-        return item;
-      });
-      track.duration = elapsed;
-    });
+      const totalSec = track.melody.reduce((sum, [, b]) => sum + b * secPerBeat, 0);
+      const samples = new Float32Array(Math.floor(totalSec * sampleRate));
 
+      let cursor = 0;
+      for (const [freq, beats] of track.melody) {
+        const dur = beats * secPerBeat;
+        const len = Math.floor(dur * sampleRate);
+        if (freq > 0) {
+          for (let i = 0; i < len && cursor + i < samples.length; i++) {
+            const t = i / sampleRate;
+            const env = Math.min(1, t / 0.015) * Math.exp(-t * 3.8);
+            const wave = Math.sin(2 * Math.PI * freq * t) * 0.75 + Math.sin(2 * Math.PI * (freq * 2) * t) * 0.25;
+            samples[cursor + i] += wave * env * 0.6;
+          }
+        }
+        cursor += len;
+      }
+      return createWavUrl(samples, sampleRate);
+    }
+
+    tracks.forEach(t => { t.audioUrl = buildSongWav(t); });
+
+    // ================= 3. 原生 HTML5 Audio 播放器 =================
+    const musicAudio = new Audio();
     let currentTrackIndex = 0;
-    let isMusicPlaying = false;
-    let currentTime = 0;
-    let lastTick = 0;
-    let lastPlayedNoteIndex = -1;
-    let rafId = null;
     let isDragging = false;
 
     const glassApp = document.getElementById('glass-app');
@@ -619,131 +562,85 @@
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
 
-    function playMusicBoxNote(freq, duration) {
-      if (!audioCtx || freq === 0) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      const sampleRate = audioCtx.sampleRate;
-      const playDur = Math.max(duration * 1.15, 0.35);
-      const frameCount = Math.floor(sampleRate * playDur);
-      const buffer = audioCtx.createBuffer(1, frameCount, sampleRate);
-      const data = buffer.getChannelData(0);
-
-      for (let i = 0; i < frameCount; i++) {
-        const t = i / sampleRate;
-        const attack = Math.min(1, t / 0.015);
-        const decay = Math.exp(-t * 4.2);
-        const wave = Math.sin(2 * Math.PI * freq * t) * 0.75 + Math.sin(2 * Math.PI * (freq * 2) * t) * 0.25;
-        data[i] = wave * attack * decay * 0.4;
-      }
-
-      const source = audioCtx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(audioCtx.destination);
-      source.start(0);
-    }
-
     function formatTime(sec) {
+      if (isNaN(sec)) return "0:00";
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${m}:${String(s).padStart(2, '0')}`;
     }
 
-    function loadTrack(index) {
+    function loadTrack(index, autoPlay = false) {
       const track = tracks[index];
       songTitle.textContent = track.title;
       songArtist.textContent = track.artist;
       vinylLabel.style.background = track.color;
-      durationTimeEl.textContent = formatTime(track.duration);
-      currentTime = 0;
-      lastPlayedNoteIndex = -1;
-      updateProgressUI();
-    }
+      musicAudio.src = track.audioUrl;
+      progressFill.style.width = '0%';
+      currentTimeEl.textContent = '0:00';
 
-    function updateProgressUI() {
-      const duration = tracks[currentTrackIndex].duration;
-      const percent = Math.min(100, (currentTime / duration) * 100);
-      progressFill.style.width = `${percent}%`;
-      currentTimeEl.textContent = formatTime(currentTime);
-    }
-
-    function playbackLoop(timestamp) {
-      if (!isMusicPlaying) return;
-      if (!lastTick) lastTick = timestamp;
-      const delta = (timestamp - lastTick) / 1000;
-      lastTick = timestamp;
-
-      if (!isDragging) {
-        currentTime += delta;
-        const track = tracks[currentTrackIndex];
-
-        if (currentTime >= track.duration) {
-          nextTrack();
-          lastTick = performance.now();
-          rafId = requestAnimationFrame(playbackLoop);
-          return;
-        }
-
-        const noteIdx = track.timeline.findIndex(
-          n => currentTime >= n.start && currentTime < n.start + n.duration
-        );
-
-        if (noteIdx !== -1 && noteIdx !== lastPlayedNoteIndex) {
-          lastPlayedNoteIndex = noteIdx;
-          const note = track.timeline[noteIdx];
-          playMusicBoxNote(note.freq, note.duration);
-        }
-
-        updateProgressUI();
-      }
-
-      rafId = requestAnimationFrame(playbackLoop);
-    }
-
-    function toggleMusicPlay() {
-      ensureAudioSync();
-      isMusicPlaying = !isMusicPlaying;
-
-      if (isMusicPlaying) {
-        glassApp.classList.add('playing');
-        playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
-        lastTick = performance.now();
-
-        if (currentTime < 0.05) {
-          const firstNote = tracks[currentTrackIndex].timeline[0];
-          lastPlayedNoteIndex = 0;
-          playMusicBoxNote(firstNote.freq, firstNote.duration);
-        }
-
-        rafId = requestAnimationFrame(playbackLoop);
-      } else {
-        glassApp.classList.remove('playing');
-        playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
-        cancelAnimationFrame(rafId);
+      if (autoPlay) {
+        musicAudio.play();
       }
     }
 
-    function prevTrack() {
-      currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
-      loadTrack(currentTrackIndex);
-    }
+    musicAudio.addEventListener('loadedmetadata', () => {
+      durationTimeEl.textContent = formatTime(musicAudio.duration);
+    });
 
-    function nextTrack() {
+    musicAudio.addEventListener('timeupdate', () => {
+      if (!isDragging && musicAudio.duration) {
+        const percent = (musicAudio.currentTime / musicAudio.duration) * 100;
+        progressFill.style.width = `${percent}%`;
+        currentTimeEl.textContent = formatTime(musicAudio.currentTime);
+      }
+    });
+
+    musicAudio.addEventListener('play', () => {
+      glassApp.classList.add('playing');
+      playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+    });
+
+    musicAudio.addEventListener('pause', () => {
+      glassApp.classList.remove('playing');
+      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    });
+
+    musicAudio.addEventListener('ended', () => {
       currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
-      loadTrack(currentTrackIndex);
-    }
+      loadTrack(currentTrackIndex, true);
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (musicAudio.paused) {
+        musicAudio.play();
+      } else {
+        musicAudio.pause();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      const wasPlaying = !musicAudio.paused;
+      currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+      loadTrack(currentTrackIndex, wasPlaying);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const wasPlaying = !musicAudio.paused;
+      currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+      loadTrack(currentTrackIndex, wasPlaying);
+    });
 
     function seek(e) {
+      if (!musicAudio.duration) return;
       const rect = progressBar.getBoundingClientRect();
       const offsetX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
       const ratio = offsetX / rect.width;
-      currentTime = ratio * tracks[currentTrackIndex].duration;
-      lastPlayedNoteIndex = -1;
-      updateProgressUI();
+      musicAudio.currentTime = ratio * musicAudio.duration;
+      progressFill.style.width = `${ratio * 100}%`;
+      currentTimeEl.textContent = formatTime(musicAudio.currentTime);
     }
 
     progressBar.addEventListener('mousedown', (e) => {
-      ensureAudioSync();
       isDragging = true;
       progressBar.classList.add('dragging');
       seek(e);
@@ -760,12 +657,68 @@
       }
     });
 
-    playBtn.addEventListener('click', toggleMusicPlay);
-    prevBtn.addEventListener('click', prevTrack);
-    nextBtn.addEventListener('click', nextTrack);
+    // ================= 4. 原生 HTML5 Audio 白噪音混音器 =================
+    function createNoiseAudio(type) {
+      const sampleRate = 22050;
+      const len = sampleRate * 3;
+      const samples = new Float32Array(len);
 
-    // 初始化
-    loadTrack(0);
+      if (type === 'white') {
+        for (let i = 0; i < len; i++) samples[i] = (Math.random() * 2 - 1) * 0.35;
+      } else if (type === 'pink') {
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          samples[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.08;
+          b6 = w * 0.115926;
+        }
+      } else {
+        let lastOut = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          samples[i] = (lastOut + 0.02 * w) / 1.02;
+          lastOut = samples[i];
+          samples[i] *= 0.45;
+        }
+      }
+
+      const audio = new Audio(createWavUrl(samples, sampleRate));
+      audio.loop = true;
+      audio.volume = 0;
+      return audio;
+    }
+
+    const noiseAudios = {
+      white: createNoiseAudio('white'),
+      pink: createNoiseAudio('pink'),
+      brown: createNoiseAudio('brown')
+    };
+
+    ['white', 'pink', 'brown'].forEach(type => {
+      const slider = document.getElementById(`${type}-slider`);
+      const label = document.getElementById(`${type}-val`);
+
+      slider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        label.textContent = `${val}%`;
+        const audio = noiseAudios[type];
+        audio.volume = val / 100;
+        if (val > 0 && audio.paused) {
+          audio.play();
+        } else if (val === 0 && !audio.paused) {
+          audio.pause();
+        }
+      });
+    });
+
+    // 初始化載入第一首歌
+    loadTrack(0, false);
   </script>
 </body>
 </html>
